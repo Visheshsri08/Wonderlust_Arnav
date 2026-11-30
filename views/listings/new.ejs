@@ -1,0 +1,158 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm p-4 p-md-5 rounded-4">
+        <div class="text-center mb-4">
+          <i class="fa-solid fa-house-chimney text-danger display-5 mb-2"></i>
+          <h2 class="fw-bold" style="font-family: 'Poppins', sans-serif;">Host Your Place on WanderLust</h2>
+          <p class="text-muted">Fill out the details below to publish your hotel, villa, or apartment.</p>
+        </div>
+
+        <form method="POST" action="/listings" class="needs-validation" novalidate>
+          <!-- Title & Property Type -->
+          <div class="mb-3">
+            <label for="title" class="form-label fw-semibold">Property Title</label>
+            <input name="listing[title]" id="title" placeholder="e.g. Luxury Beachfront Villa with Infinity Pool" type="text" class="form-control form-control-lg rounded-3 fs-6" required>
+            <div class="invalid-feedback">Please enter a catchy title.</div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="category" class="form-label fw-semibold">Category</label>
+              <select name="listing[category]" id="category" class="form-select form-control-lg rounded-3 fs-6" required>
+                <option value="Trending">Trending</option>
+                <option value="Rooms">Rooms</option>
+                <option value="Iconic cities">Iconic cities</option>
+                <option value="Cabins">Cabins</option>
+                <option value="Castles">Castles</option>
+                <option value="Farms">Farms</option>
+                <option value="Tree House">Tree House</option>
+                <option value="Mountains">Mountains</option>
+                <option value="Arctic">Arctic</option>
+                <option value="Domes">Domes</option>
+                <option value="Camping">Camping</option>
+                <option value="Beach" selected>Beach</option>
+                <option value="Luxury">Luxury</option>
+                <option value="Lake">Lake</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label for="propertyType" class="form-label fw-semibold">Property Type</label>
+              <select name="listing[propertyType]" id="propertyType" class="form-select form-control-lg rounded-3 fs-6">
+                <option value="Hotel">Hotel</option>
+                <option value="Apartment">Apartment</option>
+                <option value="Villa" selected>Villa</option>
+                <option value="Cottage">Cottage</option>
+                <option value="Cabin">Cabin</option>
+                <option value="Resort">Resort</option>
+                <option value="Hostel">Hostel</option>
+                <option value="Guest House">Guest House</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="mb-3">
+            <label for="description" class="form-label fw-semibold">Description</label>
+            <textarea name="listing[description]" id="description" placeholder="Describe the ambiance, views, and unique highlights of your property..." rows="4" class="form-control rounded-3" required></textarea>
+            <div class="invalid-feedback">Please provide a description.</div>
+          </div>
+
+          <!-- Image URL -->
+          <div class="mb-3">
+            <label for="image" class="form-label fw-semibold">Cover Image URL</label>
+            <input name="listing[image][url]" id="image" placeholder="https://images.unsplash.com/photo-..." type="url" class="form-control rounded-3" required>
+            <div class="invalid-feedback">Please provide an image URL.</div>
+          </div>
+
+          <!-- Price, Country, Location -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="price" class="form-label fw-semibold">Nightly Price (INR)</label>
+              <div class="input-group">
+                <span class="input-group-text">&#8377;</span>
+                <input name="listing[price]" id="price" placeholder="2500" type="number" min="100" class="form-control rounded-end-3" required>
+              </div>
+              <div class="invalid-feedback">Please enter a valid price.</div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="location" class="form-label fw-semibold">City / Location</label>
+              <input name="listing[location]" id="location" placeholder="e.g. Goa, Mumbai, Paris" type="text" class="form-control rounded-3" required>
+              <div class="invalid-feedback">Please specify the location.</div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="country" class="form-label fw-semibold">Country</label>
+              <input name="listing[country]" id="country" placeholder="e.g. India, France, USA" type="text" class="form-control rounded-3" required>
+              <div class="invalid-feedback">Please specify the country.</div>
+            </div>
+          </div>
+
+          <!-- Capacities -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label for="maxGuests" class="form-label fw-semibold">Max Guests</label>
+              <input name="listing[maxGuests]" id="maxGuests" type="number" value="2" min="1" class="form-control rounded-3">
+            </div>
+            <div class="col-md-4">
+              <label for="bedrooms" class="form-label fw-semibold">Bedrooms</label>
+              <input name="listing[bedrooms]" id="bedrooms" type="number" value="1" min="1" class="form-control rounded-3">
+            </div>
+            <div class="col-md-4">
+              <label for="bathrooms" class="form-label fw-semibold">Bathrooms</label>
+              <input name="listing[bathrooms]" id="bathrooms" type="number" value="1" min="1" class="form-control rounded-3">
+            </div>
+          </div>
+
+          <!-- Amenities Selection -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold d-block">Amenities Available</label>
+            <div class="row row-cols-2 row-cols-sm-3 g-2">
+              <% const availableAmenities = ['WiFi', 'Pool', 'Kitchen', 'AC', 'Parking', 'TV', 'Washer', 'Gym', 'Hot Tub', 'Fireplace']; %>
+              <% for(let a of availableAmenities) { %>
+                <div class="col">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="listing[amenities][]" value="<%= a %>" id="amenity_<%= a %>" checked>
+                    <label class="form-check-label small" for="amenity_<%= a %>">
+                      <%= a %>
+                    </label>
+                  </div>
+                </div>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- Timing & Policies -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label for="checkInTime" class="form-label fw-semibold small">Check-in Time</label>
+              <input name="listing[checkInTime]" id="checkInTime" type="time" value="14:00" class="form-control rounded-3">
+            </div>
+            <div class="col-md-4">
+              <label for="checkOutTime" class="form-label fw-semibold small">Check-out Time</label>
+              <input name="listing[checkOutTime]" id="checkOutTime" type="time" value="11:00" class="form-control rounded-3">
+            </div>
+            <div class="col-md-4">
+              <label for="cancellationPolicy" class="form-label fw-semibold small">Cancellation Policy</label>
+              <select name="listing[cancellationPolicy]" id="cancellationPolicy" class="form-select rounded-3">
+                <option value="Flexible">Flexible</option>
+                <option value="Moderate" selected>Moderate</option>
+                <option value="Strict">Strict</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="d-grid mt-4">
+            <button class="btn btn-danger btn-lg rounded-pill fw-bold py-3 shadow-sm">
+              <i class="fa-solid fa-cloud-arrow-up me-2"></i> Publish Listing
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

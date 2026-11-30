@@ -1,0 +1,90 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container my-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <div class="mb-1">
+        <a href="/host/dashboard" class="text-decoration-none small text-muted">
+          <i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard
+        </a>
+      </div>
+      <h2 class="fw-bold mb-1" style="font-family: 'Poppins', sans-serif;">All Guest Reservations</h2>
+      <p class="text-muted small mb-0">Detailed history of all incoming and completed bookings across your properties.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/host/dashboard" class="btn btn-outline-dark rounded-pill px-3 py-2 fw-semibold">
+        Host Overview
+      </a>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">Booking Ref</th>
+            <th>Guest Name</th>
+            <th>Contact</th>
+            <th>Property</th>
+            <th>Dates</th>
+            <th>Payout</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th class="text-end pe-4">Voucher</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if(!bookings || bookings.length === 0) { %>
+            <tr>
+              <td colspan="9" class="text-center py-5 text-muted">
+                <i class="fa-solid fa-receipt fs-2 mb-2 d-block text-secondary opacity-50"></i>
+                <h6 class="fw-bold">No reservations found</h6>
+              </td>
+            </tr>
+          <% } else { %>
+            <% for(let b of bookings) { %>
+              <tr>
+                <td class="ps-4">
+                  <span class="fw-bold font-monospace text-dark"><%= b.bookingCode || ('WL-' + b._id.toString().slice(-6).toUpperCase()) %></span>
+                </td>
+                <td class="fw-semibold text-dark">
+                  <%= (b.guest && b.guest.username) ? b.guest.username : 'Guest' %>
+                </td>
+                <td class="small text-muted">
+                  <%= (b.guest && b.guest.email) ? b.guest.email : 'N/A' %>
+                </td>
+                <td>
+                  <span class="text-truncate d-inline-block" style="max-width: 160px;">
+                    <%= (b.listing && b.listing.title) ? b.listing.title : 'Stay' %>
+                  </span>
+                </td>
+                <td class="small">
+                  <%= new Date(b.checkIn).toLocaleDateString('en-IN', { month:'short', day:'numeric' }) %> - <%= new Date(b.checkOut).toLocaleDateString('en-IN', { month:'short', day:'numeric' }) %>
+                </td>
+                <td class="fw-bold text-dark">
+                  &#8377;<%= (b.totalPrice || 0).toLocaleString("en-IN") %>
+                </td>
+                <td>
+                  <span class="badge <%= b.paymentStatus === 'completed' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-dark' %>">
+                    <%= b.paymentStatus === 'completed' ? 'Paid' : 'Pending' %>
+                  </span>
+                </td>
+                <td>
+                  <span class="badge <%= b.status === 'confirmed' ? 'bg-success' : (b.status === 'checked_in' ? 'bg-primary' : (b.status === 'completed' ? 'bg-secondary' : 'bg-danger')) %>">
+                    <%= b.status %>
+                  </span>
+                </td>
+                <td class="text-end pe-4">
+                  <a href="/bookings/<%= b._id %>/voucher" class="btn btn-sm btn-outline-danger rounded-pill px-3" target="_blank">
+                    <i class="fa-solid fa-file-invoice me-1"></i> Invoice
+                  </a>
+                </td>
+              </tr>
+            <% } %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

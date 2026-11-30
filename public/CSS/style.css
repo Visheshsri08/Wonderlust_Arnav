@@ -1,0 +1,311 @@
+/* ========================================================
+   WanderLust — Modern Airbnb-Style Global Stylesheet
+   ======================================================== */
+
+:root {
+  --primary: #ff385c;
+  --primary-hover: #e00b41;
+  --dark: #222222;
+  --secondary: #717171;
+  --light-bg: #f7f7f7;
+  --border-color: #ebebeb;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.12);
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Poppins', sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--dark);
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  color: var(--dark);
+  letter-spacing: -0.02em;
+}
+
+.container {
+  flex: 1;
+}
+
+/* ========================================================
+   Navbar Styling
+   ======================================================== */
+.navbar {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid var(--border-color);
+  transition: all 0.2s ease-in-out;
+  padding: 0.75rem 1.5rem;
+}
+
+.navbar-brand {
+  text-decoration: none;
+}
+
+.navbar-brand i {
+  color: var(--primary) !important;
+  font-size: 2rem;
+  transition: transform 0.3s ease;
+}
+
+.navbar-brand:hover i {
+  transform: rotate(45deg);
+}
+
+.nav-link {
+  color: var(--dark) !important;
+  font-weight: 500;
+  font-size: 0.95rem;
+  padding: 0.5rem 0.9rem !important;
+  border-radius: 20px;
+  transition: background-color 0.2s ease;
+}
+
+.nav-link:hover {
+  background-color: var(--light-bg);
+}
+
+/* Search bar */
+.search-inp, input[name="q"] {
+  border-radius: 2rem 0 0 2rem !important;
+  border: 1px solid #ddd !important;
+  box-shadow: var(--shadow-sm);
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+}
+
+.search-inp:focus, input[name="q"]:focus {
+  border-color: var(--dark) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.btn-search, button[type="submit"].rounded-start {
+  background-color: var(--primary) !important;
+  color: #fff !important;
+  border-radius: 0 2rem 2rem 0 !important;
+  padding: 0 1.25rem !important;
+  transition: background-color 0.2s;
+}
+
+.btn-search:hover, button[type="submit"].rounded-start:hover {
+  background-color: var(--primary-hover) !important;
+}
+
+/* ========================================================
+   Category Filter Bar
+   ======================================================== */
+#filters {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 1.5rem;
+}
+
+#filters::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+.filter {
+  text-align: center;
+  padding: 0.5rem 1.2rem;
+  opacity: 0.65;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--dark);
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.filter:hover, .filter.active {
+  opacity: 1;
+  border-bottom: 2px solid var(--dark);
+  color: var(--dark);
+}
+
+.filter i {
+  font-size: 1.35rem;
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.filter p {
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.tax-toggle {
+  border: 1px solid #b0b0b0;
+  border-radius: 12px;
+  padding: 0.6rem 1rem;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+/* ========================================================
+   Listing Cards Grid
+   ======================================================== */
+.listing-card {
+  border: none !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.25s cubic-bezier(0.2, 0, 0, 1);
+  background: transparent;
+}
+
+.listing-card:hover {
+  transform: translateY(-4px);
+}
+
+.listing-card .card-img-top {
+  border-radius: 14px !important;
+  height: 240px !important;
+  object-fit: cover !important;
+  transition: transform 0.4s ease;
+}
+
+.listing-card:hover .card-img-top {
+  transform: scale(1.02);
+}
+
+.wishlist-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease;
+  color: var(--primary);
+}
+
+.wishlist-btn:hover {
+  transform: scale(1.15);
+  background: #ffffff;
+}
+
+.wishlist-btn.active i {
+  color: var(--primary);
+}
+
+/* ========================================================
+   Buttons & Accent Styling
+   ======================================================== */
+.btn-danger {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  transition: all 0.2s ease;
+}
+
+.btn-danger:hover, .btn-danger:focus {
+  background-color: var(--primary-hover) !important;
+  border-color: var(--primary-hover) !important;
+  transform: translateY(-1px);
+}
+
+.btn-outline-danger {
+  color: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+.btn-outline-danger:hover {
+  background-color: var(--primary) !important;
+  color: #fff !important;
+}
+
+/* ========================================================
+   Forms, Cards & Details
+   ======================================================== */
+.form-control:focus, .form-select:focus {
+  border-color: var(--dark) !important;
+  box-shadow: 0 0 0 0.2rem rgba(34, 34, 34, 0.15) !important;
+}
+
+.card {
+  transition: box-shadow 0.2s ease;
+}
+
+.rounded-4 {
+  border-radius: 16px !important;
+}
+
+/* ========================================================
+   Comparison Matrix Table
+   ======================================================== */
+.comparison-table th, .comparison-table td {
+  padding: 1.1rem 1.25rem;
+  border-color: #f0f0f0;
+  vertical-align: middle;
+}
+
+.comparison-table tbody tr:hover {
+  background-color: #fafafa;
+}
+
+.comparison-table thead th {
+  background-color: #fbfbfb;
+}
+
+/* ========================================================
+   Footer
+   ======================================================== */
+footer {
+  margin-top: auto;
+  background-color: #1a1a1a !important;
+}
+
+footer a {
+  transition: opacity 0.2s;
+}
+
+footer a:hover {
+  opacity: 1 !important;
+  color: #fff !important;
+}
+
+/* ========================================================
+   Responsive Media Queries
+   ======================================================== */
+@media (max-width: 768px) {
+  .navbar-nav {
+    padding-top: 1rem;
+  }
+  
+  #filters {
+    padding-bottom: 0.5rem;
+  }
+  
+  .tax-toggle {
+    margin-left: 0;
+    margin-top: 0.5rem;
+    width: 100%;
+    justify-content: center;
+  }
+}

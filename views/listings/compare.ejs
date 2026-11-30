@@ -1,0 +1,361 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+  .compare-page-header {
+    background: linear-gradient(135deg, #ffffff 0%, #fdf8f9 100%);
+    border: 1px solid #f1f5f9;
+    border-radius: 20px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+  }
+
+  .compare-pill {
+    padding: 7px 18px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .compare-pill:hover {
+    transform: translateY(-1px);
+  }
+
+  .comparison-card {
+    border-radius: 18px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .comparison-table th, .comparison-table td {
+    padding: 1rem 1.25rem;
+    vertical-align: middle;
+  }
+
+  .criteria-header {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.88rem;
+    min-width: 190px;
+  }
+
+  .hotel-col-header {
+    min-width: 250px;
+    max-width: 280px;
+    background: #ffffff;
+  }
+
+  .hotel-thumb {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  .amenity-check {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #ecfdf5;
+    color: #059669;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+  }
+
+  .amenity-cross {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+  }
+</style>
+
+<div class="container my-4">
+  <!-- Back link -->
+  <div class="mb-3">
+    <a href="/listings" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 fw-semibold">
+      <i class="fa-solid fa-arrow-left me-1"></i> Back to Explore
+    </a>
+  </div>
+
+  <!-- Header & Region Switcher -->
+  <div class="compare-page-header">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <div class="d-inline-flex align-items-center gap-2 mb-2">
+          <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill fw-bold" style="font-size: 0.78rem;">
+            <i class="fa-solid fa-scale-balanced me-1"></i> Hotel Comparison Matrix
+          </span>
+        </div>
+        <h2 class="fw-bold mb-1" style="font-family: 'Poppins', sans-serif; color: #0f172a;">
+          Comparing Stays in <%= selectedLocation || 'Selected Region' %>
+        </h2>
+        <p class="text-muted mb-0 small">Evaluate prices, ratings, perks, and amenities side-by-side to book your ideal stay.</p>
+      </div>
+
+      <!-- Region Switcher Dropdown -->
+      <div class="d-flex align-items-center gap-2">
+        <label for="locationSelect" class="fw-semibold text-muted small text-nowrap">Choose Region:</label>
+        <select id="locationSelect" class="form-select rounded-pill px-3 py-2 shadow-sm border" onchange="window.location.href='/compare?location=' + encodeURIComponent(this.value)">
+          <% if(selectedLocation === 'Custom Selected Stays') { %>
+            <option value="" selected>Custom Selected Stays (<%= comparisonListings.length %>)</option>
+          <% } %>
+          <% for(let loc of (allLocations || [])) { %>
+            <% if(loc) { %>
+              <option value="<%= loc %>" <%= (selectedLocation && loc.toLowerCase() === selectedLocation.toLowerCase()) ? 'selected' : '' %>><%= loc %></option>
+            <% } %>
+          <% } %>
+        </select>
+      </div>
+    </div>
+
+    <!-- Quick Region Tabs -->
+    <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+      <% const popularRegions = ["Goa", "Jaipur", "Manali", "Udaipur", "Mumbai", "Kerala"]; %>
+      <% for(let reg of popularRegions) { %>
+        <a href="/compare?location=<%= reg %>" 
+           class="compare-pill <%= (selectedLocation && selectedLocation.toLowerCase() === reg.toLowerCase()) ? 'bg-danger text-white shadow-sm' : 'bg-white border text-secondary' %>">
+          <%= reg %>
+        </a>
+      <% } %>
+    </div>
+  </div>
+
+  <% if(!comparisonListings || comparisonListings.length === 0) { %>
+    <div class="card border-0 shadow-sm p-5 text-center rounded-4 my-4">
+      <div class="py-5">
+        <i class="fa-solid fa-hotel text-muted opacity-50 display-1 mb-3"></i>
+        <h4 class="fw-bold text-dark">No stays found in <%= selectedLocation %></h4>
+        <p class="text-muted mb-4">Try comparing another popular destination like Goa, Jaipur, or Manali.</p>
+        <a href="/compare?location=Goa" class="btn btn-danger btn-lg rounded-pill px-4 fw-semibold shadow-sm">
+          Compare Goa Stays
+        </a>
+      </div>
+    </div>
+  <% } else { %>
+    
+    <!-- Spotlight Summary Cards: Best Value & Highest Rated -->
+    <div class="row g-3 mb-4">
+      <% 
+        const bestValue = bestValueId ? comparisonListings.find(l => l._id && l._id.toString() === bestValueId) : null;
+        const topRated = topRatedId ? comparisonListings.find(l => l._id && l._id.toString() === topRatedId) : null;
+      %>
+
+      <% if(bestValue) { %>
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm rounded-4 p-3 bg-success-subtle border-start border-success border-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+              <img src="<%= (bestValue.image && (bestValue.image.url || bestValue.image)) || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300' %>" alt="<%= bestValue.title %>" class="rounded-3 shadow-sm" style="width: 85px; height: 65px; object-fit: cover;">
+              <div class="flex-grow-1 overflow-hidden">
+                <span class="badge bg-success text-white mb-1"><i class="fa-solid fa-trophy me-1"></i> Best Value Pick</span>
+                <h6 class="fw-bold mb-0 text-dark text-truncate"><%= bestValue.title %></h6>
+                <div class="small text-muted">
+                  <span class="fw-bold text-success fs-6">&#8377;<%= (bestValue.price || 0).toLocaleString("en-IN") %>/night</span>
+                  &bull; <%= bestValue.propertyType || 'Stay' %>
+                </div>
+              </div>
+              <a href="/listings/<%= bestValue._id %>/reserve" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold text-nowrap">
+                Book Deal
+              </a>
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+      <% if(topRated && (!bestValue || topRated._id.toString() !== bestValue._id.toString())) { %>
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm rounded-4 p-3 bg-warning-subtle border-start border-warning border-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+              <img src="<%= (topRated.image && (topRated.image.url || topRated.image)) || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300' %>" alt="<%= topRated.title %>" class="rounded-3 shadow-sm" style="width: 85px; height: 65px; object-fit: cover;">
+              <div class="flex-grow-1 overflow-hidden">
+                <span class="badge bg-dark text-warning mb-1"><i class="fa-solid fa-star me-1"></i> Highest Rated</span>
+                <h6 class="fw-bold mb-0 text-dark text-truncate"><%= topRated.title %></h6>
+                <div class="small text-muted">
+                  <span class="fw-bold text-dark fs-6">&#8377;<%= (topRated.price || 0).toLocaleString("en-IN") %>/night</span>
+                  &bull; <i class="fa-solid fa-star text-warning"></i> <%= (topRated.rating || 5).toFixed(1) %> Rating
+                </div>
+              </div>
+              <a href="/listings/<%= topRated._id %>/reserve" class="btn btn-sm btn-dark rounded-pill px-3 fw-semibold text-nowrap">
+                Book Top Rated
+              </a>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="comparison-card mb-5">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 comparison-table text-center">
+          <thead>
+            <tr class="bg-light border-bottom">
+              <th scope="col" class="criteria-header text-start ps-4">
+                <span class="text-uppercase small text-muted">Comparison Criteria</span>
+              </th>
+              <% for(let l of comparisonListings) { %>
+                <th scope="col" class="hotel-col-header p-3">
+                  <div class="position-relative mb-2">
+                    <img src="<%= (l.image && (l.image.url || l.image)) || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500' %>" alt="<%= l.title %>" class="hotel-thumb shadow-sm">
+                    <% if(bestValueId && l._id.toString() === bestValueId) { %>
+                      <span class="position-absolute top-0 start-0 m-2 badge bg-success shadow-sm">Best Value</span>
+                    <% } else if(topRatedId && l._id.toString() === topRatedId) { %>
+                      <span class="position-absolute top-0 start-0 m-2 badge bg-dark text-warning shadow-sm">Top Rated</span>
+                    <% } %>
+                  </div>
+                  <h6 class="fw-bold text-dark mb-1 text-truncate" title="<%= l.title %>"><%= l.title %></h6>
+                  <span class="badge bg-secondary-subtle text-secondary small"><%= l.propertyType || 'Hotel' %></span>
+                </th>
+              <% } %>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Nightly Price -->
+            <tr>
+              <th scope="row" class="criteria-header text-start ps-4">
+                <i class="fa-solid fa-tag text-danger me-2"></i> Nightly Rate
+              </th>
+              <% for(let l of comparisonListings) { %>
+                <td>
+                  <span class="fs-5 fw-bold <%= (bestValueId && l._id.toString() === bestValueId) ? 'text-success' : 'text-dark' %>">
+                    &#8377;<%= (l.price || 0).toLocaleString("en-IN") %>
+                  </span>
+                  <small class="text-muted d-block" style="font-size: 0.75rem;">+18% GST applicable</small>
+                </td>
+              <% } %>
+            </tr>
+
+            <!-- Star Rating -->
+            <tr>
+              <th scope="row" class="criteria-header text-start ps-4">
+                <i class="fa-solid fa-star text-warning me-2"></i> Star Rating
+              </th>
+              <% for(let l of comparisonListings) { %>
+                <td>
+                  <span class="badge bg-dark rounded-pill px-3 py-1">
+                    <i class="fa-solid fa-star text-warning me-1"></i>
+                    <%= (l.rating && l.rating > 0) ? l.rating.toFixed(1) : '4.8' %> / 5.0
+                  </span>
+                </td>
+              <% } %>
+            </tr>
+
+            <!-- Capacity -->
+            <tr>
+              <th scope="row" class="criteria-header text-start ps-4">
+                <i class="fa-solid fa-user-group text-primary me-2"></i> Capacity
+              </th>
+              <% for(let l of comparisonListings) { %>
+                <td class="small text-secondary">
+                  <strong><%= l.maxGuests || 2 %></strong> Guests &bull; 
+                  <strong><%= l.bedrooms || 1 %></strong> Bed &bull; 
+                  <strong><%= l.bathrooms || 1 %></strong> Bath
+                </td>
+              <% } %>
+            </tr>
+
+            <!-- Category / Style -->
+            <tr>
+              <th scope="row" class="criteria-header text-start ps-4">
+                <i class="fa-solid fa-compass text-info me-2"></i> Category / Style
+              </th>
+              <% for(let l of comparisonListings) { %>
+                <td>
+                  <span class="badge bg-light text-dark border"><%= l.category || 'Trending' %></span>
+                </td>
+              <% } %>
+            </tr>
+
+            <!-- AMENITIES BREAKDOWN -->
+            <% 
+              const compareAmenities = [
+                { name: "Pool", label: "Swimming Pool", icon: "fa-solid fa-water-ladder" },
+                { name: "WiFi", label: "High-Speed Wi-Fi", icon: "fa-solid fa-wifi" },
+                { name: "AC", label: "Air Conditioning", icon: "fa-solid fa-snowflake" },
+                { name: "Kitchen", label: "Kitchen Access", icon: "fa-solid fa-kitchen-set" },
+                { name: "Parking", label: "Free Parking", icon: "fa-solid fa-square-parking" },
+                { name: "TV", label: "Smart TV", icon: "fa-solid fa-tv" },
+                { name: "Gym", label: "Fitness Gym", icon: "fa-solid fa-dumbbell" },
+                { name: "Hot Tub", label: "Hot Tub / Jacuzzi", icon: "fa-solid fa-hot-tub-person" },
+                { name: "Fireplace", label: "Fireplace / Bonfire", icon: "fa-solid fa-fire" }
+              ];
+            %>
+
+            <% for(let a of compareAmenities) { %>
+              <tr>
+                <th scope="row" class="criteria-header text-start ps-4 text-muted small fw-normal">
+                  <i class="<%= a.icon %> me-2 text-secondary" style="width: 20px;"></i> <%= a.label %>
+                </th>
+                <% for(let l of comparisonListings) { %>
+                  <% const hasAmenity = (l.amenities && Array.isArray(l.amenities) && l.amenities.includes(a.name)); %>
+                  <td>
+                    <% if(hasAmenity) { %>
+                      <span class="amenity-check" title="<%= a.label %> Included"><i class="fa-solid fa-check"></i></span>
+                    <% } else { %>
+                      <span class="amenity-cross" title="<%= a.label %> Not Available"><i class="fa-solid fa-minus"></i></span>
+                    <% } %>
+                  </td>
+                <% } %>
+              </tr>
+            <% } %>
+
+            <!-- Check-in & Check-out -->
+            <tr>
+              <th scope="row" class="criteria-header text-start ps-4">
+                <i class="fa-regular fa-clock text-warning me-2"></i> Check-in / Out
+              </th>
+              <% for(let l of comparisonListings) { %>
+                <td class="small text-muted">
+                  In: <%= l.checkInTime || '14:00' %> &bull; Out: <%= l.checkOutTime || '11:00' %>
+                </td>
+              <% } %>
+            </tr>
+
+            <!-- Cancellation Policy -->
+            <tr>
+              <th scope="row" class="criteria-header text-start ps-4">
+                <i class="fa-solid fa-shield-halved text-success me-2"></i> Cancellation
+              </th>
+              <% for(let l of comparisonListings) { %>
+                <td>
+                  <span class="badge <%= (l.cancellationPolicy === 'Flexible') ? 'bg-success-subtle text-success' : (l.cancellationPolicy === 'Strict' ? 'bg-danger-subtle text-danger' : 'bg-warning-subtle text-warning') %> border">
+                    <%= l.cancellationPolicy || 'Moderate' %>
+                  </span>
+                </td>
+              <% } %>
+            </tr>
+
+            <!-- Action Buttons -->
+            <tr class="bg-light border-top">
+              <th scope="row" class="criteria-header text-start ps-4 fw-bold">Select & Book</th>
+              <% for(let l of comparisonListings) { %>
+                <td class="p-3">
+                  <div class="d-flex flex-column gap-2">
+                    <a href="/listings/<%= l._id %>/reserve" class="btn btn-danger btn-sm rounded-pill fw-bold py-2 shadow-sm">
+                      <i class="fa-solid fa-bolt me-1"></i> Reserve Now
+                    </a>
+                    <a href="/listings/<%= l._id %>" class="btn btn-outline-dark btn-sm rounded-pill fw-semibold">
+                      View Details
+                    </a>
+                  </div>
+                </td>
+              <% } %>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+</div>

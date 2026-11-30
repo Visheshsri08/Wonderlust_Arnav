@@ -1,0 +1,379 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container my-4">
+  <!-- Title & Meta Header -->
+  <div class="mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <h2 class="fw-bold mb-1" style="font-family: 'Poppins', sans-serif;"><%= listing_detail.title %></h2>
+        <p class="text-muted mb-0">
+          <i class="fa-solid fa-location-dot text-danger me-1"></i>
+          <%= listing_detail.location %>, <%= listing_detail.country %>
+          <% if(listing_detail.category) { %>
+            &bull; <span class="badge bg-light text-dark border"><%= listing_detail.category %></span>
+          <% } %>
+          <% if(listing_detail.propertyType) { %>
+            &bull; <span class="badge bg-secondary-subtle text-secondary border"><%= listing_detail.propertyType %></span>
+          <% } %>
+        </p>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="d-flex gap-2">
+        <a href="/compare?location=<%= encodeURIComponent(listing_detail.location) %>" class="btn btn-outline-secondary rounded-pill px-3" title="Compare with other stays in <%= listing_detail.location %>">
+          <i class="fa-solid fa-scale-balanced me-1 text-danger"></i> Compare in <%= listing_detail.location %>
+        </a>
+        <button class="btn btn-outline-danger rounded-pill px-3" onclick="toggleWishlist('<%= listing_detail._id %>')">
+          <i class="fa-regular fa-heart me-1" id="showWishlistIcon"></i> Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Image -->
+  <div class="position-relative mb-4">
+    <img src="<%= listing_detail.image.url || listing_detail.image %>" 
+         class="img-fluid rounded-4 w-100 shadow-sm" 
+         alt="<%= listing_detail.title %>"
+         style="max-height: 480px; object-fit: cover;">
+  </div>
+
+  <div class="row g-5">
+    <!-- Left Column: Details, Amenities, Host, Reviews -->
+    <div class="col-lg-7">
+      <!-- Host & Property Specs -->
+      <div class="d-flex align-items-center justify-content-between pb-3 border-bottom mb-4">
+        <div>
+          <h4 class="fw-bold mb-1">
+            Hosted by <%= (listing_detail.owner && listing_detail.owner.username) ? listing_detail.owner.username : 'WanderLust Host' %>
+          </h4>
+          <p class="text-muted mb-0">
+            <%= listing_detail.maxGuests || 2 %> guests &bull; 
+            <%= listing_detail.bedrooms || 1 %> bedroom<%= (listing_detail.bedrooms || 1) > 1 ? 's' : '' %> &bull; 
+            <%= listing_detail.bathrooms || 1 %> bath<%= (listing_detail.bathrooms || 1) > 1 ? 's' : '' %>
+          </p>
+        </div>
+        <img src="<%= (listing_detail.owner && listing_detail.owner.avatar) ? listing_detail.owner.avatar : 'https://ui-avatars.com/api/?name=Host&background=ff385c&color=fff' %>" 
+             alt="Host Avatar" 
+             class="rounded-circle shadow-sm" 
+             style="width: 55px; height: 55px; object-fit: cover;">
+      </div>
+
+      <!-- Highlights -->
+      <div class="d-flex flex-column gap-3 pb-4 border-bottom mb-4">
+        <div class="d-flex align-items-center gap-3">
+          <i class="fa-solid fa-medal text-danger fs-4"></i>
+          <div>
+            <h6 class="fw-bold mb-0">Dedicated Workspace & Fast Wi-Fi</h6>
+            <small class="text-muted">A common area well-suited for work and leisure.</small>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <i class="fa-solid fa-door-open text-danger fs-4"></i>
+          <div>
+            <h6 class="fw-bold mb-0">Self Check-in</h6>
+            <small class="text-muted">Check yourself in with the digital lock keypad.</small>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <i class="fa-solid fa-calendar-check text-danger fs-4"></i>
+          <div>
+            <h6 class="fw-bold mb-0"><%= listing_detail.cancellationPolicy || 'Moderate' %> Cancellation Policy</h6>
+            <small class="text-muted">Cancel before check-in for a partial or full refund.</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="pb-4 border-bottom mb-4">
+        <h5 class="fw-bold mb-3">About this space</h5>
+        <p class="text-secondary leading-relaxed" style="white-space: pre-line; line-height: 1.7;">
+          <%= listing_detail.description %>
+        </p>
+      </div>
+
+      <!-- Amenities Section -->
+      <div class="pb-4 border-bottom mb-4">
+        <h5 class="fw-bold mb-3">What this place offers</h5>
+        <div class="row row-cols-2 g-3">
+          <% 
+            const defaultAmenities = (listing_detail.amenities && listing_detail.amenities.length > 0) ? listing_detail.amenities : ['WiFi', 'Kitchen', 'AC', 'TV', 'Free Parking', 'Pool'];
+            const amenityIcons = {
+              'WiFi': 'fa-solid fa-wifi',
+              'Pool': 'fa-solid fa-water-ladder',
+              'Kitchen': 'fa-solid fa-kitchen-set',
+              'AC': 'fa-solid fa-snowflake',
+              'Parking': 'fa-solid fa-square-parking',
+              'TV': 'fa-solid fa-tv',
+              'Washer': 'fa-solid fa-soap',
+              'Gym': 'fa-solid fa-dumbbell',
+              'Hot Tub': 'fa-solid fa-hot-tub-person',
+              'Fireplace': 'fa-solid fa-fire'
+            };
+          %>
+          <% for(let item of defaultAmenities) { %>
+            <div class="col d-flex align-items-center gap-3 text-secondary">
+              <i class="<%= amenityIcons[item] || 'fa-solid fa-circle-check' %> text-dark fs-5" style="width: 25px;"></i>
+              <span><%= item %></span>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Check-in and House Rules -->
+      <div class="pb-4 border-bottom mb-4">
+        <h5 class="fw-bold mb-3">House Rules & Info</h5>
+        <div class="row g-3 text-secondary small">
+          <div class="col-sm-6">
+            <p class="mb-1"><i class="fa-regular fa-clock me-2 text-danger"></i><strong>Check-in:</strong> After <%= listing_detail.checkInTime || '14:00' %></p>
+            <p class="mb-1"><i class="fa-regular fa-clock me-2 text-danger"></i><strong>Checkout:</strong> Before <%= listing_detail.checkOutTime || '11:00' %></p>
+          </div>
+          <div class="col-sm-6">
+            <p class="mb-1"><i class="fa-solid fa-users me-2 text-danger"></i><strong>Max Guests:</strong> <%= listing_detail.maxGuests || 2 %></p>
+            <p class="mb-1"><i class="fa-solid fa-ban-smoking me-2 text-danger"></i><strong>Smoking:</strong> Not allowed indoors</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Owner Controls (Edit & Delete) -->
+      <% if(currUser && listing_detail.owner && currUser._id.toString() === listing_detail.owner._id.toString()) { %>
+        <div class="p-3 rounded-4 bg-light border mb-5 d-flex align-items-center justify-content-between">
+          <div>
+            <h6 class="fw-bold mb-0 text-dark">Host Controls</h6>
+            <small class="text-muted">You are the owner of this property.</small>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="/listings/<%= listing_detail._id %>/edit" class="btn btn-outline-dark rounded-pill px-4 btn-sm fw-semibold">
+              <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+            </a>
+            <form method="POST" action="/listings/<%= listing_detail._id %>?_method=DELETE" onsubmit="return confirm('Are you sure you want to permanently delete this listing?');">
+              <button class="btn btn-danger rounded-pill px-3 btn-sm fw-semibold">
+                <i class="fa-solid fa-trash me-1"></i> Delete
+              </button>
+            </form>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Reviews Section -->
+      <div class="mt-4">
+        <div class="d-flex align-items-center gap-2 mb-4">
+          <h4 class="fw-bold mb-0">Guest Reviews</h4>
+          <span class="badge bg-dark rounded-pill px-3 py-2">
+            <i class="fa-solid fa-star text-warning me-1"></i>
+            <%= listing_detail.reviews.length %> Review<%= listing_detail.reviews.length === 1 ? '' : 's' %>
+          </span>
+        </div>
+
+        <!-- Add Review Form -->
+        <% if(currUser) { %>
+          <div class="card border-0 shadow-sm p-4 rounded-4 mb-4 bg-light">
+            <h6 class="fw-bold mb-3">Leave a Review</h6>
+            <form action="/listings/<%= listing_detail._id %>/review" method="POST" class="needs-validation" novalidate>
+              <div class="mb-3">
+                <label for="rating" class="form-label small fw-semibold">Rating (1 to 5 Stars)</label>
+                <div class="star-rating d-flex gap-2 fs-4 text-warning cursor-pointer">
+                  <input type="range" min="1" max="5" value="5" id="ratingRange" name="review[rating]" class="form-range" style="max-width: 200px;">
+                  <span id="ratingOutput" class="badge bg-dark text-white fs-6">5 Stars</span>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="comment" class="form-label small fw-semibold">Your Review</label>
+                <textarea id="comment" name="review[comment]" rows="3" class="form-control rounded-3" placeholder="Share your experience at this place..." required></textarea>
+                <div class="invalid-feedback">Please write a comment for your review.</div>
+              </div>
+              <button class="btn btn-dark rounded-pill px-4 fw-semibold">Submit Review</button>
+            </form>
+          </div>
+        <% } else { %>
+          <div class="alert alert-light border rounded-3 p-3 mb-4">
+            <a href="/login" class="fw-bold text-danger text-decoration-none">Log in</a> to leave a review for this property.
+          </div>
+        <% } %>
+
+        <!-- Review Cards List -->
+        <% if(listing_detail.reviews.length === 0) { %>
+          <p class="text-muted">No reviews yet. Be the first to leave one!</p>
+        <% } else { %>
+          <div class="row g-3">
+            <% for(let r of listing_detail.reviews) { %>
+              <div class="col-md-6">
+                <div class="card border-0 shadow-sm p-3 rounded-4 h-100">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <img src="<%= (r.author && r.author.avatar) ? r.author.avatar : 'https://ui-avatars.com/api/?name=' + ((r.author && r.author.username) || 'Guest') + '&background=222&color=fff' %>" 
+                         alt="Reviewer" 
+                         class="rounded-circle" 
+                         style="width: 40px; height: 40px;">
+                    <div>
+                      <h6 class="fw-bold mb-0 small"><%= (r.author && r.author.username) ? r.author.username : 'Guest' %></h6>
+                      <small class="text-muted"><%= new Date(r.createdAt).toLocaleDateString('en-IN', { month:'short', year:'numeric' }) %></small>
+                    </div>
+                  </div>
+                  <div class="mb-2 text-warning small">
+                    <% for(let i = 1; i <= 5; i++) { %>
+                      <i class="<%= i <= r.rating ? 'fa-solid' : 'fa-regular' %> fa-star"></i>
+                    <% } %>
+                  </div>
+                  <p class="text-secondary small mb-0"><%= r.comment %></p>
+                </div>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Right Column: Interactive Sticky Booking Widget -->
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-lg p-4 rounded-4 sticky-top" style="top: 6rem; z-index: 10;">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+          <div>
+            <span class="fs-3 fw-bold text-dark">&#8377;<%= listing_detail.price.toLocaleString("en-IN") %></span>
+            <span class="text-muted"> / night</span>
+          </div>
+          <div class="small text-muted">
+            <i class="fa-solid fa-star text-warning"></i>
+            <%= (listing_detail.reviews.length > 0) ? (listing_detail.reviews.reduce((acc, c) => acc + c.rating, 0) / listing_detail.reviews.length).toFixed(1) : (listing_detail.rating || 4.8).toFixed(1) %>
+            &bull; <%= listing_detail.reviews.length %> review<%= listing_detail.reviews.length === 1 ? '' : 's' %>
+          </div>
+        </div>
+
+        <!-- Inline Quick Date Selector -->
+        <div class="border rounded-4 overflow-hidden mb-3">
+          <div class="row g-0">
+            <div class="col-6 p-2 border-end bg-light">
+              <label class="small text-uppercase fw-bold text-muted d-block" style="font-size:0.68rem;">Check-in</label>
+              <input type="date" id="showCheckIn" class="form-control form-control-sm border-0 bg-transparent p-0 fw-semibold" style="box-shadow:none;">
+            </div>
+            <div class="col-6 p-2 bg-light">
+              <label class="small text-uppercase fw-bold text-muted d-block" style="font-size:0.68rem;">Check-out</label>
+              <input type="date" id="showCheckOut" class="form-control form-control-sm border-0 bg-transparent p-0 fw-semibold" style="box-shadow:none;">
+            </div>
+          </div>
+          <div class="p-2 border-top bg-light">
+            <label class="small text-uppercase fw-bold text-muted d-block" style="font-size:0.68rem;">Guests</label>
+            <select id="showGuests" class="form-select form-select-sm border-0 bg-transparent p-0 fw-semibold" style="box-shadow:none;">
+              <% for(let g = 1; g <= (listing_detail.maxGuests || 4); g++) { %>
+                <option value="<%= g %>"><%= g %> Guest<%= g > 1 ? 's' : '' %></option>
+              <% } %>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick Reserve Button -->
+        <button id="showReserveBtn" type="button" class="btn btn-danger btn-lg w-100 rounded-pill py-3 fw-bold shadow-sm mb-3" onclick="goToReserve()">
+          <i class="fa-regular fa-calendar-check me-2"></i> Reserve Stay Now
+        </button>
+
+        <p class="text-center text-muted small mb-3">Instant confirmation &bull; 100% Secure Checkout</p>
+
+        <!-- Dynamic Live Price Calculation -->
+        <div id="showPriceCalcContainer">
+          <div class="d-flex justify-content-between text-muted small mb-2">
+            <span>&#8377;<%= listing_detail.price.toLocaleString("en-IN") %> &times; <span id="showNightsCount">1</span> night<span id="showPlural"></span></span>
+            <span id="showSubtotalDisplay">&#8377;<%= listing_detail.price.toLocaleString("en-IN") %></span>
+          </div>
+          <div class="d-flex justify-content-between text-muted small mb-2">
+            <span>Cleaning & Sanitization fee</span>
+            <span>&#8377;500</span>
+          </div>
+          <div class="d-flex justify-content-between text-muted small mb-2">
+            <span>Wanderlust Platform fee (10%)</span>
+            <span id="showServiceFeeDisplay">&#8377;<%= Math.round(listing_detail.price * 0.10).toLocaleString("en-IN") %></span>
+          </div>
+          <div class="d-flex justify-content-between text-muted small mb-3">
+            <span>Taxes & GST (18%)</span>
+            <span id="showTaxDisplay">&#8377;<%= Math.round((listing_detail.price + 500 + (listing_detail.price * 0.10)) * 0.18).toLocaleString("en-IN") %></span>
+          </div>
+
+          <hr class="my-2">
+
+          <div class="d-flex justify-content-between fw-bold pt-2 fs-5">
+            <span>Total Estimated</span>
+            <span class="text-danger" id="showTotalDisplay">&#8377;<%= Math.round((listing_detail.price + 500 + (listing_detail.price * 0.10)) * 1.18).toLocaleString("en-IN") %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Rating range slider sync
+  const ratingRange = document.getElementById('ratingRange');
+  const ratingOutput = document.getElementById('ratingOutput');
+  if(ratingRange && ratingOutput) {
+    ratingRange.addEventListener('input', (e) => {
+      ratingOutput.textContent = e.target.value + ' Stars';
+    });
+  }
+
+  // Live Date & Price Calculation in Widget
+  const pRate = <%= listing_detail.price %>;
+  const showCin = document.getElementById('showCheckIn');
+  const showCout = document.getElementById('showCheckOut');
+  const todayStr = new Date().toISOString().split('T')[0];
+  const tmrw = new Date();
+  tmrw.setDate(tmrw.getDate() + 2);
+
+  if (showCin && showCout) {
+    showCin.min = todayStr;
+    showCin.value = todayStr;
+    showCout.min = todayStr;
+    showCout.value = tmrw.toISOString().split('T')[0];
+
+    function recalcShowBill() {
+      const d1 = new Date(showCin.value);
+      const d2 = new Date(showCout.value);
+      const nights = Math.max(1, Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24)));
+      const subtotal = pRate * nights;
+      const service = Math.round(subtotal * 0.10);
+      const cleaning = 500;
+      const taxes = Math.round((subtotal + service + cleaning) * 0.18);
+      const total = subtotal + service + cleaning + taxes;
+
+      document.getElementById('showNightsCount').textContent = nights;
+      document.getElementById('showPlural').textContent = nights > 1 ? 's' : '';
+      document.getElementById('showSubtotalDisplay').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+      document.getElementById('showServiceFeeDisplay').textContent = `₹${service.toLocaleString('en-IN')}`;
+      document.getElementById('showTaxDisplay').textContent = `₹${taxes.toLocaleString('en-IN')}`;
+      document.getElementById('showTotalDisplay').textContent = `₹${total.toLocaleString('en-IN')}`;
+    }
+
+    showCin.addEventListener('change', () => {
+      showCout.min = showCin.value;
+      recalcShowBill();
+    });
+    showCout.addEventListener('change', recalcShowBill);
+    recalcShowBill();
+  }
+
+  function goToReserve() {
+    const c1 = showCin ? showCin.value : '';
+    const c2 = showCout ? showCout.value : '';
+    const guests = document.getElementById('showGuests') ? document.getElementById('showGuests').value : 1;
+    window.location.href = `/listings/<%= listing_detail._id %>/reserve?checkIn=${encodeURIComponent(c1)}&checkOut=${encodeURIComponent(c2)}&guests=${encodeURIComponent(guests)}`;
+  }
+
+  // Wishlist toggle function for show page
+  async function toggleWishlist(id) {
+    try {
+      const res = await fetch('/wishlist/' + id, { method: 'POST' });
+      if(res.redirected) {
+        window.location.href = res.url;
+        return;
+      }
+      const data = await res.json();
+      const icon = document.getElementById('showWishlistIcon');
+      if(data.wishlisted) {
+        icon.classList.remove('fa-regular');
+        icon.classList.add('fa-solid');
+      } else {
+        icon.classList.remove('fa-solid');
+        icon.classList.add('fa-regular');
+      }
+    } catch(err) {
+      console.error(err);
+    }
+  }
+</script>

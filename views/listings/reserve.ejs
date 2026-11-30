@@ -1,0 +1,435 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="row g-4">
+    <!-- Left Column: Booking Form -->
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm p-4 rounded-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h3 class="fw-bold mb-0" style="font-family: 'Poppins', sans-serif;">Confirm and Reserve</h3>
+          <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-semibold">
+            <i class="fa-solid fa-shield-halved me-1"></i> Best Price Guarantee
+          </span>
+        </div>
+        <hr class="text-muted opacity-25 mb-4">
+
+        <!-- Property Preview Card -->
+        <div class="d-flex align-items-center p-3 mb-4 rounded-3 bg-light border">
+          <img src="<%= (listing_detail.image && (listing_detail.image.url || listing_detail.image)) || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500' %>" 
+               alt="<%= listing_detail.title %>" 
+               class="rounded-3 me-3 shadow-sm" 
+               style="width: 110px; height: 85px; object-fit: cover;">
+          <div class="flex-grow-1 overflow-hidden">
+            <span class="badge bg-secondary mb-1"><%= listing_detail.propertyType || 'Hotel' %></span>
+            <h5 class="fw-bold mb-1 fs-6 text-truncate"><%= listing_detail.title %></h5>
+            <p class="text-muted small mb-0"><i class="fa-solid fa-location-dot me-1 text-danger"></i> <%= listing_detail.location %>, <%= listing_detail.country %></p>
+          </div>
+        </div>
+
+        <form id="bookingForm">
+          <h5 class="fw-bold mb-3">Your Trip Schedule</h5>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <label for="checkIn" class="form-label fw-semibold small text-secondary">Check-in Date</label>
+              <input type="date" id="checkIn" name="checkIn" class="form-control form-control-lg rounded-3 fs-6" required>
+            </div>
+            <div class="col-sm-6">
+              <label for="checkOut" class="form-label fw-semibold small text-secondary">Check-out Date</label>
+              <input type="date" id="checkOut" name="checkOut" class="form-control form-control-lg rounded-3 fs-6" required>
+            </div>
+            <div class="col-12">
+              <label for="guests" class="form-label fw-semibold small text-secondary">Guests</label>
+              <select id="guests" name="guests" class="form-select form-select-lg rounded-3 fs-6">
+                <% const maxG = listing_detail.maxGuests || 4; %>
+                <% for(let i = 1; i <= maxG; i++) { %>
+                  <option value="<%= i %>"><%= i %> <%= i === 1 ? 'Guest' : 'Guests' %></option>
+                <% } %>
+              </select>
+            </div>
+            <div class="col-12">
+              <label for="specialRequests" class="form-label fw-semibold small text-secondary">Special Requests (Optional)</label>
+              <textarea id="specialRequests" name="specialRequests" rows="2" class="form-control rounded-3" placeholder="Early check-in, dietary preferences, airport pickup, quiet room, etc."></textarea>
+            </div>
+          </div>
+
+          <!-- Payment Mode Selection -->
+          <h5 class="fw-bold mb-3">Payment Method</h5>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <label class="card p-3 rounded-4 border cursor-pointer h-100 payment-option selected" id="optRazorpay" onclick="selectPaymentMethod('razorpay')">
+                <div class="d-flex align-items-center gap-3">
+                  <input type="radio" name="payMethod" value="razorpay" id="radioRazorpay" checked class="form-check-input">
+                  <div>
+                    <h6 class="fw-bold mb-1"><i class="fa-solid fa-credit-card text-danger me-1"></i> Pay Online</h6>
+                    <small class="text-muted d-block" style="font-size:0.75rem;">Razorpay: Cards, UPI (GPay/PhonePe), NetBanking</small>
+                  </div>
+                </div>
+              </label>
+            </div>
+            <div class="col-sm-6">
+              <label class="card p-3 rounded-4 border cursor-pointer h-100 payment-option" id="optHotel" onclick="selectPaymentMethod('pay_at_hotel')">
+                <div class="d-flex align-items-center gap-3">
+                  <input type="radio" name="payMethod" value="pay_at_hotel" id="radioHotel" class="form-check-input">
+                  <div>
+                    <h6 class="fw-bold mb-1"><i class="fa-solid fa-hotel text-dark me-1"></i> Pay at Hotel</h6>
+                    <small class="text-muted d-block" style="font-size:0.75rem;">Guaranteed confirmation, pay upon check-in</small>
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Hotel Amenities Included -->
+          <div class="p-3 rounded-3 bg-light border mb-4">
+            <h6 class="fw-bold mb-2 small text-uppercase text-secondary">Hotel Perks & Cancellation</h6>
+            <div class="d-flex flex-wrap gap-3 small text-muted">
+              <span><i class="fa-solid fa-shield-halved text-success me-1"></i> Wanderlust Guest Protection</span>
+              <span><i class="fa-solid fa-clock text-primary me-1"></i> Check-in: <%= listing_detail.checkInTime || '14:00' %></span>
+              <span><i class="fa-solid fa-clock-rotate-left text-warning me-1"></i> Check-out: <%= listing_detail.checkOutTime || '11:00' %></span>
+              <span><i class="fa-solid fa-file-shield text-info me-1"></i> <%= listing_detail.cancellationPolicy || 'Flexible' %> Policy</span>
+            </div>
+          </div>
+
+          <div id="bookingAlert" class="alert d-none rounded-3" role="alert"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Column: Price Breakdown & Promo Engine -->
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm p-4 rounded-4 sticky-top" style="top: 6rem;">
+        <h4 class="fw-bold mb-3" style="font-family: 'Poppins', sans-serif;">Price Summary</h4>
+        
+        <!-- Promo Code Input -->
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-secondary">Have a Coupon / Promo Code?</label>
+          <div class="input-group">
+            <input type="text" id="promoInput" class="form-control text-uppercase" placeholder="Try WANDER20 or FIRSTSTAY">
+            <button class="btn btn-dark fw-bold px-3" type="button" id="applyPromoBtn" onclick="applyPromo()">Apply</button>
+          </div>
+          <div id="promoMessage" class="small mt-1 d-none"></div>
+        </div>
+
+        <div class="d-flex justify-content-between mb-2 text-muted">
+          <span>&#8377;<%= listing_detail.price.toLocaleString("en-IN") %> &times; <span id="nightsDisplay">0</span> nights</span>
+          <span id="roomSubtotal">&#8377;0</span>
+        </div>
+
+        <div class="d-flex justify-content-between mb-2 text-muted">
+          <span>Cleaning & Sanitization</span>
+          <span id="cleaningFeeDisplay">&#8377;0</span>
+        </div>
+
+        <div class="d-flex justify-content-between mb-2 text-muted">
+          <span>Platform Service Fee (10%)</span>
+          <span id="serviceFeeDisplay">&#8377;0</span>
+        </div>
+
+        <!-- Discount Row (Visible when promo applied) -->
+        <div id="discountRow" class="d-flex justify-content-between mb-2 text-success fw-bold d-none">
+          <span>Promo Discount (<span id="discountCodeName"></span>)</span>
+          <span id="discountAmountDisplay">-&#8377;0</span>
+        </div>
+
+        <div class="d-flex justify-content-between mb-2 text-muted">
+          <span>Occupancy Taxes & GST (18%)</span>
+          <span id="taxDisplay">&#8377;0</span>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <span class="fs-5 fw-bold">Total (INR)</span>
+          <span class="fs-4 fw-bold text-danger" id="totalDisplay">&#8377;0</span>
+        </div>
+
+        <!-- Submit Button -->
+        <button id="payNowBtn" type="button" class="btn btn-danger btn-lg w-100 rounded-pill py-3 fw-bold shadow-sm" disabled>
+          <i class="fa-solid fa-lock me-2"></i> Confirm & Book Reservation
+        </button>
+
+        <p class="text-center text-muted small mt-3 mb-0">
+          <i class="fa-solid fa-shield-cat text-danger me-1"></i> 100% Encrypted & Instant Confirmation
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const pricePerNight = <%= listing_detail.price %>;
+  const listingId = "<%= listing_detail._id %>";
+
+  const checkInInput = document.getElementById('checkIn');
+  const checkOutInput = document.getElementById('checkOut');
+  const nightsDisplay = document.getElementById('nightsDisplay');
+  const roomSubtotal = document.getElementById('roomSubtotal');
+  const cleaningFeeDisplay = document.getElementById('cleaningFeeDisplay');
+  const serviceFeeDisplay = document.getElementById('serviceFeeDisplay');
+  const taxDisplay = document.getElementById('taxDisplay');
+  const totalDisplay = document.getElementById('totalDisplay');
+  const payNowBtn = document.getElementById('payNowBtn');
+  const bookingAlert = document.getElementById('bookingAlert');
+
+  let activePromo = null;
+  let activeDiscountAmount = 0;
+  let activePaymentMethod = 'razorpay';
+
+  // Set minimum dates to today
+  const today = new Date().toISOString().split('T')[0];
+  checkInInput.min = today;
+  checkOutInput.min = today;
+
+  // Set default dates if passed in query string or tomorrow
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('checkIn')) {
+    checkInInput.value = urlParams.get('checkIn');
+  } else {
+    checkInInput.value = today;
+  }
+
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 2);
+  if (urlParams.get('checkOut')) {
+    checkOutInput.value = urlParams.get('checkOut');
+  } else {
+    checkOutInput.value = tomorrow.toISOString().split('T')[0];
+  }
+
+  function selectPaymentMethod(method) {
+    activePaymentMethod = method;
+    const optRazorpay = document.getElementById('optRazorpay');
+    const optHotel = document.getElementById('optHotel');
+    const radioRazorpay = document.getElementById('radioRazorpay');
+    const radioHotel = document.getElementById('radioHotel');
+
+    if (method === 'razorpay') {
+      optRazorpay.classList.add('border-danger', 'bg-light');
+      optHotel.classList.remove('border-danger', 'bg-light');
+      radioRazorpay.checked = true;
+      payNowBtn.innerHTML = '<i class="fa-solid fa-lock me-2"></i> Pay & Confirm Reservation';
+    } else {
+      optHotel.classList.add('border-danger', 'bg-light');
+      optRazorpay.classList.remove('border-danger', 'bg-light');
+      radioHotel.checked = true;
+      payNowBtn.innerHTML = '<i class="fa-solid fa-hotel me-2"></i> Book Now & Pay on Check-in';
+    }
+  }
+
+  function showAlert(msg, isError = true) {
+    bookingAlert.className = `alert ${isError ? 'alert-danger' : 'alert-success'} rounded-3`;
+    bookingAlert.textContent = msg;
+    bookingAlert.classList.remove('d-none');
+  }
+
+  function hideAlert() {
+    bookingAlert.classList.add('d-none');
+  }
+
+  function calculateBill() {
+    hideAlert();
+    const cin = new Date(checkInInput.value);
+    const cout = new Date(checkOutInput.value);
+
+    if (!checkInInput.value || !checkOutInput.value) {
+      resetDisplay();
+      return;
+    }
+
+    const diffTime = cout - cin;
+    const nights = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (nights <= 0) {
+      showAlert('Check-out date must be after check-in date.');
+      resetDisplay();
+      return;
+    }
+
+    const subtotal = pricePerNight * nights;
+    const cleaningFee = 500;
+    const serviceFee = Math.round(subtotal * 0.10);
+
+    // Apply promo discount if active
+    let discount = 0;
+    if (activePromo === 'WANDER20') {
+      discount = Math.round(subtotal * 0.20);
+    } else if (activePromo === 'FIRSTSTAY') {
+      discount = 500;
+    } else if (activePromo === 'IND2026') {
+      discount = subtotal > 4000 ? 1000 : 400;
+    }
+    activeDiscountAmount = discount;
+
+    const taxableAmount = Math.max(0, subtotal - discount) + serviceFee + cleaningFee;
+    const taxes = Math.round(taxableAmount * 0.18);
+    const grandTotal = Math.max(0, (subtotal - discount) + cleaningFee + serviceFee + taxes);
+
+    nightsDisplay.textContent = nights;
+    roomSubtotal.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+    cleaningFeeDisplay.textContent = `₹${cleaningFee.toLocaleString('en-IN')}`;
+    serviceFeeDisplay.textContent = `₹${serviceFee.toLocaleString('en-IN')}`;
+    taxDisplay.textContent = `₹${taxes.toLocaleString('en-IN')}`;
+    totalDisplay.textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
+
+    if (discount > 0) {
+      document.getElementById('discountRow').classList.remove('d-none');
+      document.getElementById('discountCodeName').textContent = activePromo;
+      document.getElementById('discountAmountDisplay').textContent = `-₹${discount.toLocaleString('en-IN')}`;
+    } else {
+      document.getElementById('discountRow').classList.add('d-none');
+    }
+
+    payNowBtn.disabled = false;
+  }
+
+  function applyPromo() {
+    const code = document.getElementById('promoInput').value.trim().toUpperCase();
+    const msg = document.getElementById('promoMessage');
+
+    if (code === 'WANDER20' || code === 'FIRSTSTAY' || code === 'IND2026' || code === 'SUMMER') {
+      activePromo = code;
+      msg.className = 'small mt-1 text-success fw-bold';
+      msg.textContent = `✔ Promo code ${code} applied successfully!`;
+      msg.classList.remove('d-none');
+      calculateBill();
+    } else {
+      msg.className = 'small mt-1 text-danger';
+      msg.textContent = 'Invalid promo code. Try WANDER20 or FIRSTSTAY.';
+      msg.classList.remove('d-none');
+    }
+  }
+
+  function resetDisplay() {
+    nightsDisplay.textContent = '0';
+    roomSubtotal.textContent = '₹0';
+    cleaningFeeDisplay.textContent = '₹0';
+    serviceFeeDisplay.textContent = '₹0';
+    taxDisplay.textContent = '₹0';
+    totalDisplay.textContent = '₹0';
+    payNowBtn.disabled = true;
+  }
+
+  checkInInput.addEventListener('change', () => {
+    checkOutInput.min = checkInInput.value;
+    calculateBill();
+  });
+  checkOutInput.addEventListener('change', calculateBill);
+
+  // Initialize bill on load
+  calculateBill();
+  selectPaymentMethod('razorpay');
+
+  // Booking submit flow
+  payNowBtn.addEventListener('click', async () => {
+    payNowBtn.disabled = true;
+    payNowBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Processing Reservation...';
+    hideAlert();
+
+    const bookingPayload = {
+      checkIn: checkInInput.value,
+      checkOut: checkOutInput.value,
+      guests: document.getElementById('guests').value,
+      specialRequests: document.getElementById('specialRequests').value,
+      promoCode: activePromo || '',
+      discountAmount: activeDiscountAmount,
+      paymentMethod: activePaymentMethod
+    };
+
+    try {
+      // 1. Create order or book on server
+      const res = await fetch(`/listings/${listingId}/create-order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bookingPayload)
+      });
+
+      const orderData = await res.json();
+      if (!res.ok) {
+        throw new Error(orderData.error || 'Failed to create booking order');
+      }
+
+      // If user chose Pay at Hotel, booking is already confirmed!
+      if (activePaymentMethod === 'pay_at_hotel') {
+        window.location.href = `/booking-success/${orderData.bookingId}`;
+        return;
+      }
+
+      // If Razorpay live is available
+      if (typeof Razorpay !== 'undefined' && orderData.key && !orderData.key.includes('yourkeyhere')) {
+        const rzpOptions = {
+          key: orderData.key,
+          amount: orderData.amount * 100,
+          currency: 'INR',
+          name: 'WanderLust Stays',
+          description: `Reservation for ${listing_detail?.title || 'Listing'}`,
+          image: '/favicon.ico',
+          order_id: orderData.orderId,
+          handler: async function (response) {
+            const verifyRes = await fetch('/verify-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                bookingId: orderData.bookingId
+              })
+            });
+
+            const verifyResult = await verifyRes.json();
+            if (verifyResult.success) {
+              window.location.href = `/booking-success/${orderData.bookingId}`;
+            } else {
+              showAlert('Payment verification failed. Please contact support.');
+              payNowBtn.disabled = false;
+              selectPaymentMethod(activePaymentMethod);
+            }
+          },
+          prefill: {
+            name: '<%= currUser ? currUser.username : "" %>',
+            email: '<%= currUser ? currUser.email : "" %>'
+          },
+          theme: { color: '#ff385c' }
+        };
+
+        const rzp = new Razorpay(rzpOptions);
+        rzp.on('payment.failed', function (response) {
+          showAlert(`Payment failed: ${response.error.description}`);
+          payNowBtn.disabled = false;
+          selectPaymentMethod(activePaymentMethod);
+        });
+        rzp.open();
+
+      } else {
+        // Test Simulation Mode
+        const fakePaymentId = 'pay_' + Math.random().toString(36).substring(2, 12);
+        const verifyRes = await fetch('/verify-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            razorpay_order_id: orderData.orderId,
+            razorpay_payment_id: fakePaymentId,
+            razorpay_signature: 'demo_signature',
+            bookingId: orderData.bookingId,
+            isSimulation: true
+          })
+        });
+
+        const verifyResult = await verifyRes.json();
+        if (verifyResult.success) {
+          window.location.href = `/booking-success/${orderData.bookingId}`;
+        } else {
+          showAlert('Booking verification failed. Please try again.');
+          payNowBtn.disabled = false;
+          selectPaymentMethod(activePaymentMethod);
+        }
+      }
+
+    } catch (err) {
+      console.error(err);
+      showAlert(err.message || 'Something went wrong during payment.');
+      payNowBtn.disabled = false;
+      selectPaymentMethod(activePaymentMethod);
+    }
+  });
+</script>

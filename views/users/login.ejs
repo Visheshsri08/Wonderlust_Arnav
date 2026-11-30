@@ -1,0 +1,209 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+  .auth-card {
+    border-radius: 24px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+    border: 1px solid #f1f5f9;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .portal-tab {
+    cursor: pointer;
+    padding: 14px 18px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    border-bottom: 3px solid transparent;
+    color: #64748b;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+  }
+  .portal-tab:hover {
+    color: #1e293b;
+    background: #f8fafc;
+  }
+  .portal-tab.active-guest {
+    color: #ff385c;
+    border-bottom-color: #ff385c;
+    background: #ffffff;
+  }
+  .portal-tab.active-partner {
+    color: #0f172a;
+    border-bottom-color: #0f172a;
+    background: #ffffff;
+  }
+  .partner-badge {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+</style>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="auth-card">
+        
+        <!-- Dual Portal Tabs: Traveler vs Hotel/Resort Owner -->
+        <div class="d-flex border-bottom bg-light">
+          <div class="portal-tab active-guest" id="guestTab" onclick="switchPortal('guest')">
+            <i class="fa-solid fa-suitcase-rolling"></i>
+            <span>Traveler Login</span>
+          </div>
+          <div class="portal-tab" id="partnerTab" onclick="switchPortal('partner')">
+            <i class="fa-solid fa-hotel"></i>
+            <span>Resort / Hotel Owner</span>
+          </div>
+        </div>
+
+        <div class="p-4 p-md-5">
+          <!-- Traveler Header -->
+          <div id="guestHeader" class="text-center mb-4">
+            <div class="rounded-circle bg-danger-subtle text-danger d-inline-flex align-items-center justify-content-center mb-3 shadow-sm" style="width: 65px; height: 65px;">
+              <i class="fa-regular fa-compass fs-2 text-danger"></i>
+            </div>
+            <h3 class="fw-bold text-dark" style="font-family: 'Poppins', sans-serif;">Welcome Back</h3>
+            <p class="text-muted small">Log in to manage your bookings, wishlist, and travel itineraries</p>
+          </div>
+
+          <!-- Partner Header -->
+          <div id="partnerHeader" class="text-center mb-4 d-none">
+            <div class="partner-badge mb-3 shadow-sm">
+              <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+                <i class="fa-solid fa-key text-warning"></i>
+                <span class="fw-bold text-uppercase small" style="letter-spacing: 1px;">Partner & Host Portal</span>
+              </div>
+              <small class="text-white-50">Manage your resort, room inventory, reservations & revenue</small>
+            </div>
+            <h4 class="fw-bold text-dark" style="font-family: 'Poppins', sans-serif;">Resort & Hotel Host Login</h4>
+          </div>
+
+          <form method="POST" action="/login" class="needs-validation" novalidate id="loginForm">
+            <!-- Hidden portal indicator -->
+            <input type="hidden" name="portalType" id="portalType" value="guest">
+
+            <div class="mb-3">
+              <label for="username" class="form-label fw-semibold small text-secondary">Username or Host ID</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 rounded-start-3"><i class="fa-regular fa-user text-muted"></i></span>
+                <input name="username" id="username" placeholder="Enter username" type="text" class="form-control rounded-end-3 border-start-0 ps-0 py-2" required>
+              </div>
+              <div class="invalid-feedback">Please enter your username.</div>
+            </div>
+
+            <div class="mb-4">
+              <div class="d-flex justify-content-between align-items-center">
+                <label for="password" class="form-label fw-semibold small text-secondary">Password</label>
+                <a href="/help" class="text-muted small text-decoration-none">Forgot password?</a>
+              </div>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 rounded-start-3"><i class="fa-solid fa-lock text-muted"></i></span>
+                <input name="password" id="password" placeholder="Enter password" type="password" class="form-control border-start-0 border-end-0 ps-0 py-2" required>
+                <button class="btn btn-light border border-start-0 rounded-end-3" type="button" onclick="togglePasswordVisibility('password', this)">
+                  <i class="fa-regular fa-eye text-muted"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback">Please enter your password.</div>
+            </div>
+
+            <!-- Demo Login Shortcuts -->
+            <div class="p-3 bg-light rounded-3 mb-4 border">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small fw-bold text-dark"><i class="fa-solid fa-bolt text-warning me-1"></i> Quick Demo Access:</span>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-dark rounded-pill w-100" onclick="fillDemo('demouser', 'password123', 'partner')">
+                  Demo Host/Owner
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill w-100" onclick="fillDemo('traveler1', 'password123', 'guest')">
+                  Demo Traveler
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn btn-danger btn-lg w-100 rounded-pill fw-bold shadow-sm py-2 mb-3">
+              Log In as Traveler
+            </button>
+          </form>
+
+          <div class="text-center mt-3 pt-3 border-top">
+            <p class="text-muted small mb-1">
+              New to WanderLust? 
+              <a href="/signup" id="signupLink" class="text-danger fw-bold text-decoration-none">Create a Traveler Account</a>
+            </p>
+            <p class="text-muted small mb-0">
+              Want to list your hotel? 
+              <a href="/signup?role=host" class="text-dark fw-bold text-decoration-none">Register as a Hotel Partner &rarr;</a>
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchPortal(type) {
+    const guestTab = document.getElementById('guestTab');
+    const partnerTab = document.getElementById('partnerTab');
+    const guestHeader = document.getElementById('guestHeader');
+    const partnerHeader = document.getElementById('partnerHeader');
+    const portalType = document.getElementById('portalType');
+    const submitBtn = document.getElementById('submitBtn');
+    const signupLink = document.getElementById('signupLink');
+
+    if (type === 'partner') {
+      guestTab.className = 'portal-tab';
+      partnerTab.className = 'portal-tab active-partner';
+      guestHeader.classList.add('d-none');
+      partnerHeader.classList.remove('d-none');
+      portalType.value = 'partner';
+      submitBtn.className = 'btn btn-dark btn-lg w-100 rounded-pill fw-bold shadow-sm py-2 mb-3';
+      submitBtn.innerHTML = '<i class="fa-solid fa-key text-warning me-2"></i> Access Host Dashboard';
+      signupLink.href = '/signup?role=host';
+      signupLink.textContent = 'Register as Hotel Partner';
+    } else {
+      partnerTab.className = 'portal-tab';
+      guestTab.className = 'portal-tab active-guest';
+      partnerHeader.classList.add('d-none');
+      guestHeader.classList.remove('d-none');
+      portalType.value = 'guest';
+      submitBtn.className = 'btn btn-danger btn-lg w-100 rounded-pill fw-bold shadow-sm py-2 mb-3';
+      submitBtn.textContent = 'Log In as Traveler';
+      signupLink.href = '/signup';
+      signupLink.textContent = 'Create a Traveler Account';
+    }
+  }
+
+  function fillDemo(username, password, portal) {
+    document.getElementById('username').value = username;
+    document.getElementById('password').value = password;
+    switchPortal(portal);
+  }
+
+  function togglePasswordVisibility(id, btn) {
+    const input = document.getElementById(id);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.remove('fa-eye');
+      icon.classList.add('fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.remove('fa-eye-slash');
+      icon.classList.add('fa-eye');
+    }
+  }
+
+  // Check URL query parameter on load
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('portal') === 'partner' || urlParams.get('role') === 'host') {
+    switchPortal('partner');
+  }
+</script>

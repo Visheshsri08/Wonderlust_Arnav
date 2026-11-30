@@ -1,0 +1,75 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1" style="font-family: 'Poppins', sans-serif;">My Wishlist</h2>
+      <p class="text-muted mb-0">Your saved dream destinations and stays.</p>
+    </div>
+    <a href="/listings" class="btn btn-outline-danger rounded-pill px-4 fw-semibold">
+      <i class="fa-solid fa-magnifying-glass me-1"></i> Explore More
+    </a>
+  </div>
+
+  <% if(!wishlistItems || wishlistItems.length === 0) { %>
+    <div class="card border-0 shadow-sm p-5 text-center rounded-4 my-4">
+      <div class="py-5">
+        <i class="fa-regular fa-heart text-danger opacity-50 display-1 mb-3"></i>
+        <h4 class="fw-bold">Your wishlist is empty</h4>
+        <p class="text-muted mb-4">Tap the heart icon on any stay to save it for your next trip.</p>
+        <a href="/listings" class="btn btn-danger btn-lg rounded-pill px-4 fw-semibold shadow-sm">
+          Browse Stays Now
+        </a>
+      </div>
+    </div>
+  <% } else { %>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mt-1">
+      <% for(let listing of wishlistItems) { %>
+        <% if(listing) { %>
+          <div class="col">
+            <div class="card listing-card position-relative h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+              <button class="wishlist-btn active" data-id="<%= listing._id %>" title="Remove from wishlist" onclick="removeFromWishlist(event, this)">
+                <i class="fa-solid fa-heart text-danger"></i>
+              </button>
+              <a href="/listings/<%= listing._id %>" class="listing-link text-decoration-none text-dark">
+                <img src="<%= listing.image.url || listing.image %>" class="card-img-top" alt="<%= listing.title %>" style="height: 220px; object-fit: cover;">
+                <div class="p-3">
+                  <div class="d-flex justify-content-between align-items-start mb-1">
+                    <h6 class="fw-bold mb-0 text-truncate"><%= listing.title %></h6>
+                    <% if(listing.rating && listing.rating > 0) { %>
+                      <span class="badge bg-dark small"><i class="fa-solid fa-star text-warning"></i> <%= listing.rating.toFixed(1) %></span>
+                    <% } %>
+                  </div>
+                  <p class="text-muted small mb-2"><i class="fa-solid fa-location-dot me-1 text-danger"></i> <%= listing.location %>, <%= listing.country %></p>
+                  <p class="fw-bold mb-0 text-dark">&#8377;<%= listing.price.toLocaleString("en-IN") %> <span class="fw-normal text-muted small">/ night</span></p>
+                </div>
+              </a>
+            </div>
+          </div>
+        <% } %>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<script>
+  async function removeFromWishlist(e, btn) {
+    e.preventDefault();
+    e.stopPropagation();
+    const id = btn.getAttribute("data-id");
+    try {
+      const res = await fetch("/wishlist/" + id, { method: "POST" });
+      const data = await res.json();
+      if (!data.wishlisted) {
+        // remove the card from the page smoothly
+        const col = btn.closest(".col");
+        col.style.transition = "all 0.3s ease";
+        col.style.opacity = "0";
+        col.style.transform = "scale(0.8)";
+        setTimeout(() => col.remove(), 300);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+</script>

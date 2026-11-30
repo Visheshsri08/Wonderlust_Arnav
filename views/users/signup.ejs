@@ -1,0 +1,196 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+  .auth-card {
+    border-radius: 24px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+    border: 1px solid #f1f5f9;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .role-selector-card {
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+  .role-selector-card:hover {
+    border-color: #cbd5e1;
+    transform: translateY(-2px);
+  }
+  .role-selector-card.selected-traveler {
+    border-color: #ff385c;
+    background: #fff5f7;
+  }
+  .role-selector-card.selected-host {
+    border-color: #0f172a;
+    background: #f8fafc;
+  }
+</style>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="auth-card p-4 p-md-5">
+
+        <div class="text-center mb-4">
+          <div class="rounded-circle bg-danger-subtle text-danger d-inline-flex align-items-center justify-content-center mb-3 shadow-sm" style="width: 65px; height: 65px;">
+            <i class="fa-regular fa-compass fs-2 text-danger"></i>
+          </div>
+          <h3 class="fw-bold text-dark" style="font-family: 'Poppins', sans-serif;">Create an Account</h3>
+          <p class="text-muted small">Choose how you want to experience WanderLust</p>
+        </div>
+
+        <!-- Role Selector Option Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <div class="role-selector-card selected-traveler" id="roleCardUser" onclick="selectRole('user')">
+              <i class="fa-solid fa-suitcase-rolling fs-3 text-danger mb-2 d-block"></i>
+              <h6 class="fw-bold mb-1 text-dark">Traveler</h6>
+              <small class="text-muted" style="font-size: 0.75rem;">I want to book hotels, resorts & stays</small>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="role-selector-card" id="roleCardHost" onclick="selectRole('host')">
+              <i class="fa-solid fa-hotel fs-3 text-dark mb-2 d-block"></i>
+              <h6 class="fw-bold mb-1 text-dark">Hotel / Resort Owner</h6>
+              <small class="text-muted" style="font-size: 0.75rem;">I want to host properties & manage guests</small>
+            </div>
+          </div>
+        </div>
+
+        <form method="POST" action="/signup" class="needs-validation" novalidate id="signupForm">
+          <input type="hidden" name="role" id="roleInput" value="user">
+
+          <!-- Core Credentials -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="username" class="form-label fw-semibold small text-secondary">Username</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 rounded-start-3"><i class="fa-regular fa-user text-muted"></i></span>
+                <input name="username" id="username" placeholder="Pick username" type="text" class="form-control rounded-end-3 border-start-0 ps-0 py-2" required>
+              </div>
+              <div class="invalid-feedback">Username is required.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="email" class="form-label fw-semibold small text-secondary">Email Address</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 rounded-start-3"><i class="fa-regular fa-envelope text-muted"></i></span>
+                <input name="email" id="email" placeholder="you@domain.com" type="email" class="form-control rounded-end-3 border-start-0 ps-0 py-2" required>
+              </div>
+              <div class="invalid-feedback">Valid email required.</div>
+            </div>
+          </div>
+
+          <!-- Dedicated Host Fields (Revealed when Host role is active) -->
+          <div id="hostFieldsContainer" class="p-3 bg-light rounded-4 mb-3 border d-none">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <span class="badge bg-dark text-warning"><i class="fa-solid fa-crown me-1"></i> Partner Details</span>
+              <span class="small text-muted">Tell us about your resort / property</span>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="businessName" class="form-label fw-semibold small text-secondary">Hotel / Resort Name</label>
+                <input name="businessName" id="businessName" placeholder="e.g. Royal Heritage Resort" type="text" class="form-control rounded-3 py-2">
+              </div>
+
+              <div class="col-md-6">
+                <label for="propertyType" class="form-label fw-semibold small text-secondary">Property Style</label>
+                <select name="propertyType" id="propertyType" class="form-select rounded-3 py-2">
+                  <option value="Resort">Luxury Resort</option>
+                  <option value="Hotel">Hotel</option>
+                  <option value="Villa">Private Pool Villa</option>
+                  <option value="Palace">Heritage Palace / Haveli</option>
+                  <option value="Cottage">Mountain Cottage / Chalet</option>
+                  <option value="Hostel">Backpacker Hostel</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label for="phone" class="form-label fw-semibold small text-secondary">Contact Phone / Reception Desk</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white border-end-0 rounded-start-3"><i class="fa-solid fa-phone text-muted"></i></span>
+                  <input name="phone" id="phone" placeholder="+91 98765 43210" type="tel" class="form-control rounded-end-3 border-start-0 ps-0 py-2">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="password" class="form-label fw-semibold small text-secondary">Create Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0 rounded-start-3"><i class="fa-solid fa-lock text-muted"></i></span>
+              <input name="password" id="password" placeholder="At least 6 characters" type="password" class="form-control border-start-0 border-end-0 ps-0 py-2" minlength="4" required>
+              <button class="btn btn-light border border-start-0 rounded-end-3" type="button" onclick="togglePasswordVisibility('password', this)">
+                <i class="fa-regular fa-eye text-muted"></i>
+              </button>
+            </div>
+            <div class="invalid-feedback">Password is required.</div>
+          </div>
+
+          <button type="submit" id="signupSubmitBtn" class="btn btn-danger btn-lg w-100 rounded-pill fw-bold shadow-sm py-2 mb-3">
+            Join as Traveler
+          </button>
+        </form>
+
+        <div class="text-center mt-3 pt-3 border-top">
+          <p class="text-muted small mb-0">
+            Already have an account? 
+            <a href="/login" class="text-danger fw-bold text-decoration-none">Log In</a>
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function selectRole(role) {
+    const cardUser = document.getElementById('roleCardUser');
+    const cardHost = document.getElementById('roleCardHost');
+    const roleInput = document.getElementById('roleInput');
+    const hostFields = document.getElementById('hostFieldsContainer');
+    const submitBtn = document.getElementById('signupSubmitBtn');
+
+    if (role === 'host') {
+      cardUser.className = 'role-selector-card';
+      cardHost.className = 'role-selector-card selected-host';
+      roleInput.value = 'host';
+      hostFields.classList.remove('d-none');
+      submitBtn.className = 'btn btn-dark btn-lg w-100 rounded-pill fw-bold shadow-sm py-2 mb-3';
+      submitBtn.innerHTML = '<i class="fa-solid fa-hotel me-2"></i> Register as Resort/Hotel Owner';
+    } else {
+      cardHost.className = 'role-selector-card';
+      cardUser.className = 'role-selector-card selected-traveler';
+      roleInput.value = 'user';
+      hostFields.classList.add('d-none');
+      submitBtn.className = 'btn btn-danger btn-lg w-100 rounded-pill fw-bold shadow-sm py-2 mb-3';
+      submitBtn.textContent = 'Join as Traveler';
+    }
+  }
+
+  function togglePasswordVisibility(id, btn) {
+    const input = document.getElementById(id);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.remove('fa-eye');
+      icon.classList.add('fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.remove('fa-eye-slash');
+      icon.classList.add('fa-eye');
+    }
+  }
+
+  // Pre-select role if specified in query string
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('role') === 'host') {
+    selectRole('host');
+  }
+</script>

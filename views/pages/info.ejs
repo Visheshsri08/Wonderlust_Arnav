@@ -1,0 +1,21 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm p-4 p-md-5 rounded-4">
+        <h2 class="fw-bold mb-3" style="font-family: 'Poppins', sans-serif;"><%= title %></h2>
+        <p class="text-muted mb-4">Last updated: November 2026</p>
+        <hr class="opacity-25 mb-4">
+        
+        <div class="lh-lg text-secondary">
+          <%- content %>
+        </div>
+
+        <div class="mt-5 pt-3 border-top">
+          <a href="/listings" class="btn btn-outline-danger rounded-pill px-4 fw-semibold">&larr; Back to Explore</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

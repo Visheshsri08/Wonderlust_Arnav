@@ -1,0 +1,142 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="row g-4">
+    <!-- Left Column: User Card -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm p-4 rounded-4 text-center">
+        <div class="position-relative d-inline-block mx-auto mb-3">
+          <img src="<%= user.avatar || ('https://ui-avatars.com/api/?name=' + user.username + '&background=ff385c&color=fff&size=128') %>" 
+               alt="<%= user.username %>" 
+               class="rounded-circle shadow-sm border border-3 border-danger p-1"
+               style="width: 120px; height: 120px; object-fit: cover;">
+          <span class="position-absolute bottom-0 end-0 badge rounded-pill bg-danger border border-white">
+            <i class="fa-solid fa-shield-check"></i> Verified
+          </span>
+        </div>
+
+        <h3 class="fw-bold mb-1" style="font-family: 'Poppins', sans-serif;"><%= user.username %></h3>
+        <p class="text-muted small mb-2"><%= user.email %></p>
+        <span class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill text-uppercase mb-4">
+          <%= user.role || 'Member' %>
+        </span>
+
+        <hr class="opacity-25 mb-3">
+
+        <div class="row g-2 text-center mb-3">
+          <div class="col-4">
+            <div class="p-2 bg-light rounded-3">
+              <span class="d-block fw-bold fs-5 text-danger"><%= bookings ? bookings.length : 0 %></span>
+              <small class="text-muted" style="font-size: 0.75rem;">Trips</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 bg-light rounded-3">
+              <span class="d-block fw-bold fs-5 text-danger"><%= listings ? listings.length : 0 %></span>
+              <small class="text-muted" style="font-size: 0.75rem;">Listings</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 bg-light rounded-3">
+              <span class="d-block fw-bold fs-5 text-danger"><%= user.wishlist ? user.wishlist.length : 0 %></span>
+              <small class="text-muted" style="font-size: 0.75rem;">Saved</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-start small text-muted mb-4">
+          <p class="mb-2"><i class="fa-regular fa-calendar-days text-danger me-2"></i> Joined: <%= new Date(user.createdAt || Date.now()).toLocaleDateString('en-IN', { month:'long', year:'numeric' }) %></p>
+          <p class="mb-0"><i class="fa-solid fa-lock text-danger me-2"></i> Identity verified with Wanderlust Secure ID</p>
+        </div>
+
+        <div class="d-grid gap-2">
+          <a href="/listings/new" class="btn btn-outline-danger rounded-pill fw-semibold">
+            <i class="fa-solid fa-plus me-1"></i> Add New Stay
+          </a>
+          <a href="/logout" class="btn btn-light rounded-pill fw-semibold text-secondary">
+            <i class="fa-solid fa-right-from-bracket me-1"></i> Log Out
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Recent Bookings & Hosted Listings -->
+    <div class="col-lg-8">
+      <!-- Recent Trips / Bookings -->
+      <div class="card border-0 shadow-sm p-4 rounded-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold mb-0" style="font-family: 'Poppins', sans-serif;">Recent Bookings</h4>
+          <a href="/my-bookings" class="text-danger fw-semibold small text-decoration-none">View All &rarr;</a>
+        </div>
+
+        <% if(!bookings || bookings.length === 0) { %>
+          <div class="p-4 text-center text-muted">
+            <i class="fa-solid fa-calendar-xmark fs-2 mb-2 text-secondary opacity-50"></i>
+            <p class="mb-2">You don't have any reservations yet.</p>
+            <a href="/listings" class="btn btn-sm btn-danger rounded-pill px-3">Find a Stay</a>
+          </div>
+        <% } else { %>
+          <div class="d-flex flex-column gap-3">
+            <% for(let b of bookings.slice(0, 3)) { %>
+              <div class="d-flex align-items-center p-3 rounded-3 bg-light border">
+                <img src="<%= (b.listing && (b.listing.image.url || b.listing.image)) ? (b.listing.image.url || b.listing.image) : 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800' %>" 
+                     alt="Listing" 
+                     class="rounded-3 me-3" 
+                     style="width: 80px; height: 60px; object-fit: cover;">
+                <div class="flex-grow-1">
+                  <h6 class="fw-bold mb-1"><%= b.listing ? b.listing.title : 'Stay Details Unavailable' %></h6>
+                  <small class="text-muted">
+                    <%= new Date(b.checkIn).toLocaleDateString('en-IN', { month:'short', day:'numeric' }) %> - 
+                    <%= new Date(b.checkOut).toLocaleDateString('en-IN', { month:'short', day:'numeric' }) %>
+                    &bull; &#8377;<%= b.totalPrice.toLocaleString("en-IN") %>
+                  </small>
+                </div>
+                <span class="badge rounded-pill px-3 py-2 
+                  <%= b.status === 'confirmed' ? 'bg-success' : b.status === 'cancelled' ? 'bg-danger' : 'bg-warning text-dark' %>">
+                  <%= b.status %>
+                </span>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Hosted Properties -->
+      <div class="card border-0 shadow-sm p-4 rounded-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold mb-0" style="font-family: 'Poppins', sans-serif;">My Hosted Properties</h4>
+          <a href="/listings/new" class="btn btn-sm btn-danger rounded-pill px-3">
+            <i class="fa-solid fa-plus me-1"></i> Host a New Place
+          </a>
+        </div>
+
+        <% if(!listings || listings.length === 0) { %>
+          <div class="p-4 text-center text-muted">
+            <i class="fa-solid fa-house-chimney-window fs-2 mb-2 text-secondary opacity-50"></i>
+            <p class="mb-2">You haven't listed any properties yet.</p>
+            <p class="small text-muted mb-3">Earn extra income by hosting travelers from all over the world.</p>
+            <a href="/listings/new" class="btn btn-outline-danger rounded-pill px-4">Start Hosting</a>
+          </div>
+        <% } else { %>
+          <div class="row row-cols-1 row-cols-sm-2 g-3">
+            <% for(let l of listings) { %>
+              <div class="col">
+                <div class="card border-0 shadow-sm rounded-3 overflow-hidden h-100">
+                  <img src="<%= l.image.url || l.image %>" alt="<%= l.title %>" style="height: 140px; object-fit: cover;">
+                  <div class="p-3">
+                    <h6 class="fw-bold mb-1 text-truncate"><%= l.title %></h6>
+                    <p class="text-muted small mb-2"><i class="fa-solid fa-location-dot me-1 text-danger"></i> <%= l.location %>, <%= l.country %></p>
+                    <div class="d-flex justify-content-between align-items-center">
+                      <span class="fw-bold small text-dark">&#8377;<%= l.price.toLocaleString("en-IN") %> / night</span>
+                      <a href="/listings/<%= l._id %>" class="btn btn-sm btn-outline-dark rounded-pill px-3">Manage</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="row align-items-center g-5 mb-5">
+    <div class="col-lg-6">
+      <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill fw-bold mb-3">
+        <i class="fa-solid fa-crown me-1"></i> PARTNER WITH WANDERLUST
+      </span>
+      <h1 class="display-5 fw-bold text-dark mb-3" style="font-family: 'Poppins', sans-serif;">
+        Turn your Hotel or Resort into a Revenue Engine
+      </h1>
+      <p class="lead text-secondary mb-4">
+        Join India's fastest growing boutique travel platform. Welcome thousands of verified travelers, enjoy instant payouts via Razorpay, and let our AI concierge handle guest inquiries 24/7.
+      </p>
+
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-circle-check text-success fs-5"></i>
+            <span class="fw-semibold text-dark">Zero Listing Fee</span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-circle-check text-success fs-5"></i>
+            <span class="fw-semibold text-dark">Automated GST Invoicing</span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-circle-check text-success fs-5"></i>
+            <span class="fw-semibold text-dark">Direct Razorpay Payouts</span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-circle-check text-success fs-5"></i>
+            <span class="fw-semibold text-dark">24/7 AI Concierge Included</span>
+          </div>
+        </div>
+      </div>
+
+      <% if(typeof currUser !== 'undefined' && currUser) { %>
+        <form action="/host/upgrade" method="POST" class="d-inline-block">
+          <button type="submit" class="btn btn-danger btn-lg rounded-pill px-5 fw-bold shadow-sm py-3">
+            <i class="fa-solid fa-hotel me-2"></i> Activate Host Dashboard Now
+          </button>
+        </form>
+      <% } else { %>
+        <a href="/signup?role=host" class="btn btn-danger btn-lg rounded-pill px-5 fw-bold shadow-sm py-3">
+          <i class="fa-solid fa-hotel me-2"></i> Register as a Hotel Partner
+        </a>
+      <% } %>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="position-relative">
+        <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800" class="rounded-4 shadow-lg w-100" style="height: 440px; object-fit: cover;" alt="Luxury Resort">
+        <div class="position-absolute bottom-0 start-0 m-4 p-3 bg-white rounded-4 shadow-lg border" style="max-width: 280px;">
+          <div class="d-flex align-items-center gap-3">
+            <div class="bg-success text-white rounded-circle p-2">
+              <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+            <div>
+              <small class="text-muted d-block">Average Partner Earnings</small>
+              <h5 class="fw-bold mb-0 text-dark">&#8377;1,25,000<small class="text-muted fw-normal">/mo</small></h5>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
